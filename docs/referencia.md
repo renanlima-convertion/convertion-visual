@@ -4,7 +4,9 @@
 
 O plugin usa PHP procedural com funções prefixadas por `cvx_`, callbacks dos hooks nativos WordPress e JavaScript puro no painel. As funções são pequenas e algumas linhas condensam várias operações. Os nomes de variáveis locais curtas abaixo têm significado apenas dentro de sua função; não são novas configurações públicas. A documentação é uma referência para ajudar a navegar, não uma promessa de API estável para todas as funções internas. O contrato público com o tema e o schema de projetos são versionados separadamente.
 
-## Bootstrap: convertion-editor-visual.php
+## Entrypoint e bootstrap: convertion-visual.php e bootstrap.php
+
+- `convertion_visual_legacy_active()` consulta opções locais de plugins ativos (inclusive rede) para identificar a edição antiga. `convertion_visual_activation_guard()` impede ativação paralela sem apagar dados. A constante CONVERTION_VISUAL_WPORG marca esta edição; se a antiga estiver ativa, a edição nova não carrega o bootstrap.
 
 - `CVX_VERSION` é a versão instalada do plugin e versão de cache de arquivos JS/CSS. Deve coincidir com o cabeçalho Version. Não confundir com `contract_version` 1.0.0.
 - `CVX_TYPES` é a lista fechada de tipos editáveis (página, post e modelo). `CVX_BLOCKS` define os blocos existentes. `CVX_SLOTS` enumera regiões/posições reconhecidas pelo tema. Alterar listas exige revisar edição, saneamento, renderização e exportação; teste também conteúdo já salvo.
@@ -13,7 +15,8 @@ O plugin usa PHP procedural com funções prefixadas por `cvx_`, callbacks dos h
 - `cvx_fail()` interrompe com erro: exceção em REST, resposta de acesso negado fora dele.
 - `cvx_choice($v,$choices)` exige escolha estritamente contida na lista; falha caso contrário.
 - `cvx_clean($d)` valida e normaliza o payload visual. `$out` é o único conjunto que pode ser persistido; `$b` cada bloco, `$x` seus campos permitidos; `$k/$v` chave/valor; `$max` limita propriedades numéricas; `$s/$rule` são regras de inclusão/exclusão. Rejeita estruturas inesperadas e mais de 150 blocos. Sanea texto, URLs e cores; não trate esta função como sanitizador de HTML arbitrário.
-- Os requires carregam os módulos render, admin, SEO, projetos/native e atualização uma vez no bootstrap. `ABSPATH` é verificado para impedir acesso direto.
+- O callback de admin_init registra uma sugestão de texto para o guia de privacidade nativo do WordPress, sem chamadas externas.
+- Os requires carregam os módulos render, admin, SEO, projetos/native uma vez no bootstrap. `ABSPATH` é verificado para impedir acesso direto.
 
 ### Estrutura _cvx
 
@@ -92,19 +95,6 @@ A largura tem dois sentidos em níveis diferentes, layout do modelo e estilo per
 - `cvx_apply_native($id,$native)`: aplica ou remove imagem destacada e termos já verificados.
 - `cvx_prepare_native($item,$ctx)`: prepara array `$n` de conteúdo, resumo, imagem e termos saneados; sem post_content, mantém conteúdo existente; modelo não pode usar esse campo.
 
-## updater.php: transporte assinado
-
-- `CVX_UPDATE_REPOSITORY/URI`: origem exata de atualização; não aceitar origem informada por visitante. `CVX_UPDATE_PLUGIN/SLUG`: nomes canônicos instalados. `CVX_UPDATE_CACHE`: prefixo do transient, com hash parcial de chave. `CVX_UPDATE_SENTINEL`: URL reservada incapaz de servir ZIP sem callback ativo. `CVX_UPDATE_MAX_MANIFEST/MAX_PACKAGE/HOSTS`: limites e hosts de redirecionamento. `CVX_UPDATE_PUBLIC_KEY` é fornecida em wp-config, nunca recebe valor padrão confiado do GitHub.
-- `cvx_update_public_key()`: lê e valida base64 canônico e disponibilidade de verificador Ed25519. Sem chave retorna null.
-- `cvx_update_version($value,$require_patch)`: exige versão estável numérica e tamanho limitado; mínimos podem omitir patch.
-- `cvx_update_package_url($version)`: compõe a URL esperada do ZIP daquele tag; nunca usa caminho arbitrário de manifesto.
-- `cvx_update_validate($raw,$encoded_signature,$key,$installed,$wp,$php)`: valida assinatura de bytes exatos, schema, campos, identidade, hash, versões e compatibilidade. `$signature` assinatura decodificada, `$m` metadados; devolve null se falha.
-- `cvx_update_http_url($url)`: verifica protocolo, host permitido, porta e ausência de credenciais/fragmentos; `$p` URL parseada.
-- `cvx_update_request($url,$limit,$file)`: busca manifesto/assinatura ou escreve arquivo temporário por streaming, valida cada redirecionamento, limita tamanho, assume TLS verificado; `$hop/$options/$response/$code/$location/$body/$size` tentativa, parâmetros, resposta e limites. Retorna WP_Error para falhas.
-- `cvx_update_fetch($version)`: busca manifesto estável mais recente ou tag especificado; configuração pública `$key`, `$cache_key/$cached` cache por chave, `$raw/$sig` bytes e `$manifest` resultado. Revalida cache; busca por tag não usa cache.
-- `cvx_update_offer($update,$plugin_data,$plugin_file,$locales)`: callback de update_plugins_github.com; mantém outros plugins intactos. Anuncia somente pacote verificado por URI, versão e compatibilidade, com URL reservada. `$m` manifesto.
-- `cvx_update_download($reply,$package,$upgrader,$hook_extra)`: callback de upgrader_pre_download; identifica atualização exata deste plugin, rejeita URL diferente, exige assinatura do tag e compara SHA-256 `$hash`. Retorna WP_Error ou caminho temporário `$file` verificado. O próprio WordPress extrai e instala. Não altera preferência de autoatualização.
-
 ## editor.js: interface visual
 
 - Variáveis de inicialização: `c=CVX` é contexto localizado do servidor; `root` elemento do painel; `base` URL interna; `id/params/item/type/model` identificação, filtros e modo; `data/blocks` estado ainda não persistido; `selected` índice do bloco; `device` faixa da prévia; `drag` índice/estado de arraste.
@@ -140,8 +130,7 @@ A largura tem dois sentidos em níveis diferentes, layout do modelo e estilo per
 | cvx_batch_UUID | options, sem autoload | histórico local de lote e proposta de configuração |
 | cvx_project_lock | options, sem autoload | trava de aplicação/reversão |
 | cvx_preview_UUID | transient | digest da prévia; duração 10 min |
-| cvx_signed_release_v1_HASH | site transient | bytes e assinatura dos metadados de atualização |
 | blogname, blogdescription, site_icon, page_on_front/page_for_posts/show_on_front | options nativas | nome, identidade e leitura |
 | custom_logo, nav_menu_locations | theme_mods nativos | logo e menus do tema atual |
 
-Para inserir novo tipo de bloco, revise CVX_BLOCKS, cvx_clean, cvx_render, editor.js e exportação/importação; mantenha compatibilidade com drafts existentes. Se mudar schema de projetos ou contrato, documente migração, revise tema e atualização. Mudanças globais de conteúdo ou negócio demandam homologação separada; o atualizador só distribui código.
+Para inserir novo tipo de bloco, revise CVX_BLOCKS, cvx_clean, cvx_render, editor.js e exportação/importação; mantenha compatibilidade com drafts existentes. Se mudar schema de projetos ou contrato, documente migração, revise tema e atualização. Mudanças globais de conteúdo ou negócio demandam homologação separada. Esta edição usa o fluxo de atualização próprio do WordPress.

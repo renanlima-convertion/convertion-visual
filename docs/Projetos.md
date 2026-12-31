@@ -13,7 +13,7 @@ O nome público é Convertion Visual. Os identificadores históricos `conversion
 
 ## API
 
-POST com Content-Type application/json para o endereço REST nativo do site seguido de conversion-visual/v1/projects/ e da operação. Exemplos de rota usam /wp-json/ em sites com permalinks. A interface usa rest_url. Requer manage_options e edit_theme_options, além das capacidades para cada item. No navegador use cookie autenticado e X-WP-Nonce emitido para wp_rest. Para integração externa use Application Passwords revogáveis do WordPress via HTTPS, sem colocar senhas no projeto ou no cliente JavaScript. HTTP só é permitido para hosts locais de laboratório. Revogue o acesso ao encerrar. A exportação/importação de projetos não chama serviços externos; o verificador de atualizações, quando habilitado, faz apenas solicitações aos assets públicos de release do GitHub.
+POST com Content-Type application/json para o endereço REST nativo do site seguido de conversion-visual/v1/projects/ e da operação. Exemplos de rota usam /wp-json/ em sites com permalinks. A interface usa rest_url. Requer manage_options e edit_theme_options, além das capacidades para cada item. No navegador use cookie autenticado e X-WP-Nonce emitido para wp_rest. Para integração externa use Application Passwords revogáveis do WordPress via HTTPS, sem colocar senhas no projeto ou no cliente JavaScript. HTTP só é permitido para hosts locais de laboratório. Revogue o acesso ao encerrar. O plugin e a exportação/importação de projetos não chamam serviços externos. As atualizações de código desta edição seguem exclusivamente o mecanismo nativo do WordPress.
 
 ### POST /wp-json/conversion-visual/v1/projects/export
 

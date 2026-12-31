@@ -12,7 +12,7 @@ O popup é uma lista independente no wp_footer, prioridade 5. Capacidades declar
 
 ## Sequência por requisição
 
-1. O Editor registra o filtro convertion_base_editor_status e devolve um array com state igual a active e contract_version igual a 1.0.0. Deve declarar convertion_editor_get_render_manifest. Para detectar o plugin inativo, o filtro convertion_base_editor_file pode definir o basename por meio de integração carregada independentemente. O valor provisório é convertion-editor-visual/convertion-editor-visual.php. Sem fonte externa presumida. O link de ativação usa capacidade e nonce nativos.
+1. O Editor registra o filtro convertion_base_editor_status e devolve um array com state igual a active e contract_version igual a 1.0.0. Deve declarar convertion_editor_get_render_manifest. Para detectar o plugin inativo, o filtro convertion_base_editor_file pode definir o basename por meio de integração carregada independentemente. A edição de diretório usa convertion-visual/convertion-visual.php; o basename da edição independente anterior é convertion-editor-visual/convertion-editor-visual.php. A implementação do tema deve reconhecer o contrato ativo ou os dois basenames quando apropriado. Sem fonte externa presumida. O link de ativação usa capacidade e nonce nativos.
 2. convertion_base_context recebe array com type e object_id inteiro. Permite acrescentar campos, preservando os dois originais. Ordem de classificação 404, search, home (índice), front_page, page, single, category, tag, author, date, archive, singular, index. A identificação fina de busca, data ou dispositivo cabe ao Editor pelas APIs nativas.
 3. O tema solicita uma vez por requisição convertion_editor_get_render_manifest($context). Retorno em array associativo PHP equivalente ao exemplo abaixo.
 
@@ -30,4 +30,4 @@ O popup é uma lista independente no wp_footer, prioridade 5. Capacidades declar
 
 Permanecem convertion_base_integration_contract(), convertion_base_render_region(), ações convertion_base_region_site_header, convertion_base_region_site_main e convertion_base_region_site_footer e pares before/after de header, content e footer com prefixo convertion_base_. A leitura de primary e footer antigos supre header_primary e footer_primary não definidos. Não associe simultaneamente o mesmo conteúdo por gancho antigo e manifesto.
 
-A revisão consolidada foi recuperada em trechos. Basename, assinatura exata dos filtros, retorno do status, chaves da configuração de layout e content como substituição integral são convenções desta implementação a validar com o plugin futuro. A fixture demonstra o fluxo em PHP. Não oferece interface de edição, política de consentimento, controle de foco de modal nem resolução real por dispositivo.
+As versões do tema e plugin são independentes. A integração deve ser validada em staging; o plugin oferece interface própria e apresenta prévia aproximada, sem conversão automática de HTML arbitrário.

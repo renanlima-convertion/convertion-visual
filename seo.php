@@ -6,7 +6,7 @@ function cvx_provider(){
 add_action('wp',function(){
  if(is_admin()||cvx_provider()||is_feed()||is_preview()||!is_singular(['page','post'])||post_password_required(get_queried_object_id()))return;
  $id=get_queried_object_id();
- $d=array_filter(cvx_data($id))+array_filter(get_option('cvx_'.get_post_type($id),[]))+get_option('cvx_all',[]);
+ $d=array_filter(cvx_data($id),'is_scalar')+array_filter((array)get_option('cvx_'.get_post_type($id),[]),'is_scalar')+array_filter((array)get_option('cvx_all',[]),'is_scalar');
  if(!empty($d['title']))add_filter('document_title_parts',function($parts)use($d){$parts['title']=$d['title'];return $parts;});
  if(!empty($d['canonical']))add_filter('get_canonical_url',fn($url,$post)=>$post->ID===$id?$d['canonical']:$url,10,2);
  if(($d['robots']??'')==='noindex')add_filter('wp_robots',function($r){unset($r['index']);$r['noindex']=true;return $r;});
