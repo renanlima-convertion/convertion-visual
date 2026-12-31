@@ -1,0 +1,25 @@
+#cvx{--paper:white;--ink:#172b3a;--line:#ccd7df;--wash:#edf2f5;color:var(--ink);background:var(--wash);padding:16px;border-radius:14px;font:14px/1.5 system-ui}
+#cvx.dark{--paper:#192939;--ink:#ecf6fc;--line:#466074;--wash:#101d29;color-scheme:dark}
+#cvx :is(h2,h3,a,summary){color:var(--ink)}
+#cvx .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+#cvx .bar>a:first-child{font-size:19px;font-weight:750;text-decoration:none;margin-right:auto}
+#cvx :is(aside,section,.setup,.bar){background:var(--paper);padding:14px;border-radius:12px}
+#cvx :is(button,input,textarea,select){background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:6px 10px;border-radius:7px}
+#cvx :is(button,summary){cursor:pointer}#cvx button:hover{border-color:#16ad9f}
+#cvx .primary,#cvx .pill{background:#10675d;color:white;padding:9px 16px;border-radius:8px}
+#cvx label,#cvx small{display:block;margin:7px 0}
+#cvx :is(input:not([type=checkbox]),select,textarea){display:block;width:100%;min-height:34px}
+#cvx textarea{height:90px}
+#cvx .work,#cvx .catalog{display:grid;gap:14px;grid-template-columns:164px minmax(0,1fr) 218px}
+#cvx .catalog{grid-template-columns:repeat(auto-fit,minmax(225px,1fr))}
+#cvx article{padding:16px 0;border-bottom:1px solid var(--line)}#cvx article a{margin-right:10px}
+#cvx aside:first-child button{display:block;width:100%;text-align:left;margin-bottom:5px}
+#cvx aside{max-height:75vh;overflow:auto}
+#cvx .canvas{margin:auto;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-content:start;min-height:470px;background:white;color:#182a3c;border-radius:10px;padding:10px}
+#cvx .canvas p{grid-column:span 12;text-align:center;padding:60px 0}
+#cvx .cell{box-sizing:border-box;cursor:grab;outline:1px dashed #bbc8cd;overflow-wrap:anywhere;white-space:pre-wrap}
+#cvx .cell img{max-width:100%}
+#cvx .cell:is(.active,:focus){outline:2px solid #009680;z-index:1}
+#cvx .setup{margin-top:16px;max-width:800px}
+#cvx .preview{display:block}#cvx .preview aside{display:none}#cvx .preview .cell{outline:none}
+@media(max-width:980px){#cvx .work{display:block}#cvx aside:first-child button{display:inline-block;width:auto}#cvx aside{max-height:300px}}

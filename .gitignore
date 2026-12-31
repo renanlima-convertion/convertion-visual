@@ -1,0 +1,15 @@
+# Nunca colocar credenciais, dados de clientes ou pacotes de distribuição no Git.
+*.pem
+*.key
+*.p12
+*.pfx
+.env
+.env.*
+wp-config.php
+dist/
+*.zip
+update.json
+update.sig
+__pycache__/
+*.pyc
+.DS_Store
