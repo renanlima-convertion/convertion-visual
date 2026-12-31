@@ -1,4 +1,5 @@
 === Convertion Visual ===
+Contributors: renandelgadodelima
 Tags: visual editor, templates, page builder, seo, site design
 Requires at least: 6.5
 Tested up to: 7.2
